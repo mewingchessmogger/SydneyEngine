@@ -116,7 +116,7 @@ void Editor::evalViewport(vk::Sampler sampler, const std::vector<AllocatedImage>
 }
 
 
-void Editor::messingAround(vk::CommandBuffer buffer, ECS::Registry& reg, GameContext& ctx, uint32_t currentImgIndex, Camera& edtCam, PlatformGLFW& plt){
+void Editor::messingAround(vk::CommandBuffer buffer, ECS::Registry& reg, uint32_t currentImgIndex, Camera& edtCam, PlatformGLFW& plt){
     ImGui_ImplVulkan_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     

@@ -3,7 +3,6 @@
 #include "imgui_impl_glfw.h" 
 #include "vk_context.hpp"
 #include "platform_glfw.hpp"
-#include "game_memory.hpp"
 #include "ecs_registry.hpp"
 #include "engine_components.hpp"
 #include <functional>
@@ -28,7 +27,7 @@ class Editor{
     void updateEditorInput();
     void evalViewport(vk::Sampler sampler, const std::vector<AllocatedImage> &inputTargets);
 
-    void messingAround(vk::CommandBuffer buffer, ECS::Registry &reg, GameContext &ctx, uint32_t currentImgIndex, Camera &edtCam, PlatformGLFW &plt);
+    void messingAround(vk::CommandBuffer buffer, ECS::Registry &reg, uint32_t currentImgIndex, Camera &edtCam, PlatformGLFW &plt);
 
     void updateCamera(Camera &cam, PlatformGLFW& plt, float sens);
 };

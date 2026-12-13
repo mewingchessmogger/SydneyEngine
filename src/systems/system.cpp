@@ -51,7 +51,7 @@ namespace Sys{
         return var;
     }
     void processAPI(ECS::Registry& reg, AssetRegistry& ast, EngineAPI& api,  IAssetLoader& loader){
-        api.reqs.reserve(500);
+        static bool oneHit = true; if (oneHit){api.reqs.reserve(500);} oneHit = false;
         for (size_t i = 0; i < api.reqs.size(); ++i) {
             auto& reqT = api.reqs[i];
             
@@ -327,13 +327,13 @@ namespace Sys{
             
             broadPkt.pc.offsetVBO = sphere.baseOffsetBytesVBO / sizeof(Vertex);
             broadPkt.pc.color = {1.0f,1.0f,1.0f,1.0f};
-            for(auto& mesh : sphere.meshes){
-                broadPkt.offsetIBO = sphere.baseOffsetBytesIBO /sizeof(uint32_t); //  global , THIS AINT  a typo im too tired 
-                broadPkt.indexCount = mesh.indexCount;
-                broadPkt.offsetIBO += mesh.baseIndexLocalIBO;     //global +local           
+            // for(auto& mesh : sphere.meshes){
+            //     broadPkt.offsetIBO = sphere.baseOffsetBytesIBO /sizeof(uint32_t); //  global , THIS AINT  a typo im too tired 
+            //     broadPkt.indexCount = mesh.indexCount;
+            //     broadPkt.offsetIBO += mesh.baseIndexLocalIBO;     //global +local           
                 
-                packets.push_back(broadPkt);
-            }
+            //     packets.push_back(broadPkt);
+            // }
             
             RenderPkt narrowPkt{.type = Mesh::COLLIDER};
             narrowPkt.pc.color = {1.0f,0.0f, 0.0f, 1.0f};
@@ -490,23 +490,19 @@ namespace Sys{
     void updatePhysics(ECS::Registry& reg, EventBus& bus, float dt)
     {
         static float lastDt{};
-
-        
-
         auto [transInfoPool, collPool, rigBodPool, raycastPool] = reg.getPools<TransformInfo, Collider, SydX::RigidBody, SydX::Raycast>();// RAYCAT!!
         static SydX::EPA epa{};
         static SydX::GJK gjk{};
         static SydX::BVH bvh{};
 
         static std::vector<SydX::CollisionCandidate> candidates{};
+        static std::vector<SydX::CollisionCandidate> BVHcandidates{};
         //static std::vector<SydX::RaycastCandidates> rayCandids{};
-        
         glm::vec3 gravity = {0.0, -5.0, 0.0};
         
         candidates.clear();
         //rayCandids.clear();
         collectBroadCandidates(reg, candidates);
-        //collectBroadRaycastCandidates(reg, rayCandids);
         int kSubsteps = 8;
         float substep = dt / kSubsteps;
         
@@ -544,7 +540,7 @@ namespace Sys{
 
                 }
             }
-
+            
             for (int i{}; i < rigBodPool.count; i++){
                 SydX::RigidBody& rb = rigBodPool.data[i];
                 if (rb.inverseMass <= 0.0f){
@@ -624,126 +620,3 @@ mat4 = [a_x, b_x, c_x, T_x]     [x]
 */
 
     
-
-    // void collectCollisions(ECS::Registry& reg, EventBus& bus, float dt, std::vector<SydX::CandidatePair>& pairs){
-    //     static SydX::GJK gjk{};
-    //     static SydX::EPA epa{};
-    //     auto [rawTransPool, collPool, rigBodPool] = reg.getPools<RawTransform, Collider, SydX::RigidBody>();
-
-    //     for (int i{}; i < collPool.count; i++){
-    //             ECS::Entity e1 = collPool.dense[i]; Collider& c1 = collPool.data[i];
-    //             if(!rawTransPool.hasEntity(e1)){
-    //                 return;
-    //             }
-    //             RawTransform& r1 = rawTransPool.get(e1);
-
-    //             for (int j = i + 1; j < collPool.count; j++){
-    //                 ECS::Entity e2 = collPool.dense[j]; Collider& c2 = collPool.data[j];
-    //                 RawTransform& r2 = rawTransPool.get(e2);
-                    
-    //                 if (SydX::checkMidPhase(c1, c2, r1.matrix, r2.matrix)){
-    //                     auto supportFn = [&](glm::vec3 dir) {return SydX::supportA_minus_B(dir, c1, c2, r1, r2);};
-    //                     if(gjk.intersect(supportFn)){
-                            
-    //                         SydX::ResultEPA result = epa.run(gjk.abcd(), supportFn);
-                            
-                            
-    //                         if(!rigBodPool.hasEntity(e1) || !rigBodPool.hasEntity(e2)){
-    //                             continue;
-    //                         }
-    //                         pairs.push_back({.A = e1, .B = e2, .n = result.normal, .depth = result.depth});
-    //                         //add candidate
-    //                     }else{
-    //                         //printf("FALSE COLLISION!!!\n");
-    //                     }
-    //                     gjk.reset();
-
-
-    //                 }
-
-    //             }
-    //         }
-    // } 
-
-/* for(Subscribed& sub : bus.subscribedEntities){
-                int e = sub.ent;
-                if(!collPool.hasEntity(e)){
-                    continue;
-                }
-                ECS::Entity e1 = e;
-                Collider& c1 = collPool.get(e);
-                
-                if(!rawTransPool.hasEntity(e1)){
-                    return;
-                }
-                RawTransform& r1 = rawTransPool.get(e1);
-
-                for (int j = 0; j < collPool.count; j++){
-                    ECS::Entity e2 = collPool.dense[j];
-                    if(e == e2){
-                        continue;
-                    }
-
-                    Collider& c2 = collPool.data[j];
-                    RawTransform& r2 = rawTransPool.get(e2);
-                    
-                    if (SydX::checkMidPhase(c1, c2, r1.matrix, r2.matrix)){
-                        auto supportFn = [&](glm::vec3 dir) {return SydX::supportA_minus_B(dir, c1, c2, r1, r2);};
-                        if(gjk.intersect(supportFn)){
-                            bus.collisions.push_back({e,e2});
-                        }
-                        gjk.reset();
-                    }
-
-                }
-            }
-            */
-
-            
-        /*COLLISION RESOLUTION, NO ANGULAR KINEMATICS!*/
-                
-        // for (auto& pair : pairs){
-            
-        //     SydX::RigidBody& A = rigBodPool.get(pair.A);
-        //     SydX::RigidBody& B = rigBodPool.get(pair.B);
-        //     glm::vec3 n = pair.n;
-        //     float depth = pair.depth;
-        //     float totalInverseMass = A.inverseMass + B.inverseMass;
-        //     if (totalInverseMass <= 0.0f) continue;
-
-            
-        //     float v_rel = glm::dot((B.vel - A.vel), n);
-        //     float J{};
-        //     if (v_rel < 0.0f){    
-        //         J = -((A.bounciness + B.bounciness)/2.0f + 1.0f) * v_rel;
-        //     }
-        //     constexpr float beta = 0.3f;       
-        //     constexpr float slop = 0.001f;      
-        //     float baumgarteBias = ((beta / dt) * std::max(0.0f, depth - slop)) / 32.0f;
-            
-        //     float totalImpulse = J + baumgarteBias;
-        //     if(totalImpulse > 0.0f){
-        //         totalImpulse /= totalInverseMass; 
-        //         A.vel = A.vel - (totalImpulse * A.inverseMass) * n;
-        //         B.vel = B.vel + (totalImpulse * B.inverseMass) * n;       
-        //     }
-        // }
-        
-        //friction force
-        // for (auto& pair : pairs) {
-        //     Particle& A = rigBodPool.get(pair.A);
-        //     Particle& B = rigBodPool.get(pair.B);
-        //     glm::vec3 n = pair.n;
-
-        //     glm::vec3 N = abs(n);
-        //     int index = (N[0] > N[1]) ? ((N[0] > N[2]) ? 0 : 2) : ((N[1] > N[2]) ? 1 : 2);
-        //     int t1 = (index + 1) % 3;
-        //     int t2 = (index + 2) % 3;
-            
-        //     A.vel[t1] *= (1.0f - B.friction); 
-        //     A.vel[t2] *= (1.0f - B.friction);
-        //     B.vel[t1] *= (1.0f - A.friction); 
-        //     B.vel[t2] *= (1.0f - A.friction);
-        // }
-
-        

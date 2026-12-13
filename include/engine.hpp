@@ -9,12 +9,10 @@
 #include "ecs_registry.hpp"
 #include "sydney_physics.hpp"
 #include "engine_components.hpp"
-#include "game_memory.hpp"
 #include "editor.hpp"
 #include "asset_loader.hpp"
 #include "render_packet_def.hpp"
 #include "engine_api.hpp"
-#include "script_component.hpp"
 
 class Engine{
 
@@ -33,7 +31,6 @@ class Engine{
     };
 
     
-    GameContext ctx{};
     PlatformGLFW plt{};
     VulkanStack stk{};
     ECS::Registry reg{};
@@ -44,6 +41,8 @@ class Engine{
     FileReader fileReader{};
     AssetLoader ldr{};
     EngineAPI api{};
+    //EventBus bus{};
+    EngineMode engineMode{};
     void initialize();
     bool debugStuff(PlatformGLFW& plt, EngineMode& mode, AssetRegistry& ast);
     void run();

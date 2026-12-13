@@ -25,13 +25,13 @@ void Engine::initialize(){
     //pipelines compilation, funcs stripped from shaderc examples
     printf("1.. ");
     stk.initPhongPipeline(
-        std::move(shaderCompiler.compileFile("phong_vert", shaderc_vertex_shader, fileReader.readFile("src/shaders/phong.vert"),true)),
-        std::move(shaderCompiler.compileFile("phong_frag", shaderc_fragment_shader, fileReader.readFile("src/shaders/phong.frag"),true))
+        std::move(shaderCompiler.compileFile("phong_vert", shaderc_vertex_shader, fileReader.readFile("src/shaders/normal.vert"),true)),
+        std::move(shaderCompiler.compileFile("phong_frag", shaderc_fragment_shader, fileReader.readFile("src/shaders/normal.frag"),true))
     );
     printf("2..? ");
     stk.initSkinPhongPipeline(
-        std::move(shaderCompiler.compileFile("phong_skin_vert", shaderc_vertex_shader, fileReader.readFile("src/shaders/phong_skin.vert"),true)),
-        std::move(shaderCompiler.compileFile("phong_frag", shaderc_fragment_shader, fileReader.readFile("src/shaders/phong_skin.frag"),true))
+        std::move(shaderCompiler.compileFile("phong_skin_vert", shaderc_vertex_shader, fileReader.readFile("src/shaders/normal_skin.vert"),true)),
+        std::move(shaderCompiler.compileFile("phong_frag", shaderc_fragment_shader, fileReader.readFile("src/shaders/normal_skin.frag"),true))
     );
 
     printf("3....!?? ");

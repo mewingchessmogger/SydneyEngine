@@ -11,24 +11,22 @@ namespace SydX {
     using real = float;
     using vec3 = glm::vec3;
     using vec4 = glm::vec4;
-    using  glm::dot;
-    using  glm::cross;
-    using  glm::normalize;
+    using glm::dot;
+    using glm::cross;
+    using glm::normalize;
     using glm::transpose;
-    using  vec3 = glm::vec3;
-    using  vec4 = glm::vec4;
+    using vec3 = glm::vec3;
+    using vec4 = glm::vec4;
     using mat3 = glm::mat3;
   
     struct CollisionCandidate {
         std::array<ECS::Entity, 2> entities;
         float deltaLambda{};
     };
-
+    
     struct RaycastCandidates {
         std::array<ECS::Entity, 2> entities; //  first id always the ray ID
     };
-
-    
     inline bool checkMidPhaseRB(const Collider& c1, const Collider& c2,const glm::vec3& pos1 , const glm::vec3& pos2){
         float rSquared = (c1.broadRadius + c2.broadRadius) * (c1.broadRadius + c2.broadRadius);
         return rSquared > glm::distance2(pos1+ c1.offset, pos2 + c2.offset);
@@ -152,7 +150,8 @@ namespace SydX {
     }
     
     class BVH{
-        
+        // query
+        //
     };
         
     class GJK{
@@ -229,12 +228,12 @@ namespace SydX {
                             c = b;
                             b = a;
 
-                            /*convince yourself that using this triangle which normal WILL point towards origo,
+                            /*convince yourself that using theses two if else statements will ensure triangles normal point towards origo,
                              with that choice, the future three faces will ALWAYS have a normal that points OUTWARDS from ORIGO !!!IF we did enclose it properly!!!,  SUBTLE SHIT*/
                             if(dot(norm_abc, ao) > 0){ 
                                 dir = norm_abc;
                             }else{
-                                std::swap(c, d);
+                                std::swap(c, d); //critical to understanding subtle details  right here
                                 dir = -norm_abc;
                             }
                         }

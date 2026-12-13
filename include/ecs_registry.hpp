@@ -290,7 +290,9 @@
                 }
                 pool.dense.swap(tempDense);
                 pool.data.swap(tempData);
+                
 
+                //here we also change the sparse stuff..
                 for (int i = 0; i < pool.count; ++i) {
                     Entity e = pool.dense[i];
                     int page = e / pool.PAGE_SIZE;
@@ -436,6 +438,8 @@
                 std::swap(srcSlot,dstSlot);// necessary?? yes because we need to switch the stored index
             }
             //reg.sort<SydX::RigidBody,Collider>();
+
+            //reg.sortPools<SydX::RigidBody, Collider>();
             template <typename T, typename U>
             void sortPools(){
                 Pool<T>& domPool = getPool<T>();
@@ -456,33 +460,23 @@
 
 
             void deserializeComponent(Entity e, std::string_view sName, std::vector<Variable>&& vars){
-                
-                
                 if(stringToPool.find(std::string{sName}) == stringToPool.end()){
                     throw std::runtime_error("POOL DOES  NOT EXIST!");
                 }
-                
                 pools[Hasher::stringview(sName)]->assignComponentFields(e, std::move(vars));
             }
 
             void deserializeComponent(Entity e, uint64_t compHash, std::vector<Variable>&& vars){
-                
-                
                 if(pools.find(compHash) == pools.end()){
                     throw std::runtime_error("POOL DOES  NOT EXIST!");
-                }
-                
+                }      
                 pools[compHash]->assignComponentFields(e, std::move(vars));
             }
-            
-
             
             template<typename... Components>
             std::tuple<Pool<Components>&...> getPools(){
                 return std::tie(getPool<Components>()...);
             }
-
-            
 
             template<typename... Components>
             void add(Entity e, Components&&... comps) {
@@ -530,14 +524,10 @@
             
             template<typename T>
             void destroyPool(){
-                
-
                 if (pools.find(T::getHash()) == pools.end()){
                     throw std::runtime_error("POOL DONT EXIST!!!");
                 } 
-
-                pools.erase(T::getHash());
-                
+                pools.erase(T::getHash());   
                 stringToPool.erase(std::string{T::getName()});
             }
 

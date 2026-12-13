@@ -194,16 +194,25 @@ void update(float aspect, float dt, Input::State &state, ECS::Registry& reg, Eng
 
 		Collider& camCollider = reg.getPool<Collider>().data[1];
 
+		// if(state.keyPressed(Input::Key::MouseLeft)){
+		// 	int bullet = reg.createEntity();
+		// 	api.bus.permanentSubscribers.push_back({bullet, 0});
+		// 	reg.add(bullet,TransformInfo{.position = playerRB.position + 3.0f*camera.dir, .scale = {1.0f,0.5f,2.0f}});
+		// 	reg.add(bullet, SydX::RigidBody{.inverseMass = 0.0, .position = playerRB.position + 3.0f*camera.dir,.velocity = {}});
+		// 	reg.add(bullet, Collider{.broadRadius = 3.0f, .narrowShape = static_cast<uint32_t>(Collider::RAMP), .narrowRadius = 0.0, .narrowExtents = {1.0f,0.5f,2.0f}});
+		// 	printf("%u!!!", Collider::RAMP);
+		// 	api.attachModel("ramp.glb", bullet);
+		// }
+		
 		if(state.keyPressed(Input::Key::MouseLeft)){
 			int bullet = reg.createEntity();
 			api.bus.permanentSubscribers.push_back({bullet, 0});
-			reg.add(bullet,TransformInfo{.position = playerRB.position + 3.0f*camera.dir, .scale = {1.0f,0.5f,2.0f}});
-			reg.add(bullet, SydX::RigidBody{.inverseMass = 0.0, .position = playerRB.position + 3.0f*camera.dir,.velocity = {}});
-			reg.add(bullet, Collider{.broadRadius = 3.0f, .narrowShape = static_cast<uint32_t>(Collider::RAMP), .narrowRadius = 0.0, .narrowExtents = {1.0f,0.5f,2.0f}});
-			printf("%u!!!", Collider::RAMP);
-			api.attachModel("ramp.glb", bullet);
+			reg.add(bullet,TransformInfo{.position = playerRB.position + 3.0f*camera.dir, .scale = {0.2f,0.2f,0.2f}});
+			reg.add(bullet, SydX::RigidBody{.inverseMass = 1.0, .position = playerRB.position + 3.0f*camera.dir,.velocity = {}});
+			reg.add(bullet, Collider{.broadRadius = 1.0f, .narrowShape = static_cast<uint32_t>(Collider::AABB), .narrowRadius = 0.0, .narrowExtents = {0.2,0.2,0.2}});
+			printf("%u!!!", Collider::AABB);
+			api.attachModel("cube.glb", bullet);
 		}
-
 
 		if(state.keyPressed(Input::Key::MouseRight)){
 			int bullet = reg.createEntity();

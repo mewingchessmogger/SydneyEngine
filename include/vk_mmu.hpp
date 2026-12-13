@@ -150,9 +150,6 @@ class ResManager{
 
     void initDescriptorPoolAndSets(vk::Device device, uint32_t maxImageAmount, uint32_t maxSamplers);
 	void initAndUpdateSamplers(vk::Device device, float maxAnisotropy);
-
-
-
     void createSwapchain(VulkanContext &ctx, uint32_t width, uint32_t height, uint32_t imagesInFlight);
     void clearSwapchain(VulkanContext &ctx, uint32_t imagesInFlight);
     void rethinkSwapchain(VulkanContext &ctx, uint32_t width, uint32_t height, uint32_t imagesInFlight);
