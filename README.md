@@ -14,8 +14,9 @@ Main notable points of interests are :
 - Clear overview of main engine loop (i think so atleast!)
 - Traces of event driven implementation... (I can have lots of discussions surrounding game events implementation)
 
+
+![alt text](<Recording 2026-12-13 195624.gif>)
+
 ![alt text](image.png)
 
 ![alt text](image-1.png)
-
-![alt text](<Recording 2026-12-13 195624.gif>)
