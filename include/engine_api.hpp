@@ -6,7 +6,7 @@
 class EngineAPI{
     private:
     int gameCameraEntity{};
-    
+    std::string modelPath{};
 
     public:
     EventBus bus{};
@@ -74,7 +74,13 @@ class EngineAPI{
         reqs.push_back(Request{ATTACH_TERRAIN, path, id});
     }
     
+    std::string getModelPath(){
+        return modelPath;
+    }
 
+    void setModelPath(std::string path){
+        modelPath = path;
+    }
     void setGameCamera(int entityID){
         gameCameraEntity = entityID;
     }

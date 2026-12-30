@@ -4,7 +4,7 @@
 
 // ALL YOU GOTTA DO WRITING FILES IS FILE.READ(ADDRES OF THE VARIABLE, VARIABLE SIZE!!) THATS IT
 
-    void AssetLoader::readSkinnedFile(std::string& path, AssetRegistry::SkinnedModel& mdl) {
+    void AssetLoader::readSkinnedFile(const std::string& path, AssetRegistry::SkinnedModel& mdl) {
         std::ifstream file(path, std::ios::binary);
         if (!file.is_open()) {
             assert(0); 
@@ -83,7 +83,7 @@
         file.read(reinterpret_cast<char*>(&mdl.bounds.min), sizeof(glm::vec3));
     }
         
-    void AssetLoader::writeSkinnedFile(std::string& path, AssetRegistry::SkinnedModel& mdl){
+    void AssetLoader::writeSkinnedFile(const std::string& path, AssetRegistry::SkinnedModel& mdl){
         std::ofstream file(path, std::ios::binary);
         if (!file.is_open()) {
             assert(0); // Kunde inte skapa filen (t.ex. saknade mappar)
@@ -167,7 +167,7 @@
 
     ///////////////////////////////////////////////////////////
     
-    void AssetLoader::readStaticFile(std::string& path, AssetRegistry::StaticModel& mdl) {
+    void AssetLoader::readStaticFile(const std::string& path, AssetRegistry::StaticModel& mdl) {
         std::ifstream file(path, std::ios::binary);
         if (!file.is_open()) {
             assert(0); // Kunde inte öppna filen
@@ -213,7 +213,7 @@
         // file.read(reinterpret_cast<char*>(&mdl.bounds.min), sizeof(glm::vec3));
     }
         
-    void AssetLoader::writeStaticFile(std::string& path, AssetRegistry::StaticModel& mdl){
+    void AssetLoader::writeStaticFile(const std::string& path, AssetRegistry::StaticModel& mdl){
         std::ofstream file(path, std::ios::binary);
         if (!file.is_open()) {
             assert(0); // Kunde inte skapa filen (t.ex. saknade mappar)

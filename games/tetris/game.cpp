@@ -11,67 +11,68 @@ inline glm::quat eulerDeg(glm::vec3 deg){
 void init(ECS::Registry& reg, EngineAPI& api, RuntimeData& rnt){
 	reg.createPool<Weapon>();
 	
-	//api.loadScene("games/tetris/scenes/level1.json");
-	
-	api.loadModels({"dragon.glb","shibahu.glb","fps_character_animation_pack_ak-47.glb", "cube.glb", "sphere.glb", "ramp.glb"});
-	api.loadTerrain("cube.glb");
 	/*
-	cam, cam, floor,women, gun
+	cam, cam, floor,animeGirl, gun
 	0,1,2,3,4
 	*/
-	TransformInfo t = {.position = glm::vec3(2.0, -5.0, 0.0), .quatRot = {}, .scale = glm::vec3{ 7.0, 1.0, 7.0 } };
-	Collider c = {.offset = {0.0,0.0,0.0}, .broadRadius = 10.0f, .narrowShape = Collider::AABB, .narrowExtents = {7.0,1.0,7.0}};
 
 	int floor = reg.createEntity();
-	
-	reg.add(floor, t, c);
-	SydX::RigidBody p{};
-	p.inverseMass = 0.0;
-	p.position = glm::vec3(2.0, -5.0, 0.0);
-
-	reg.add(floor,p);
-
-	api.attachModel("cube.glb", floor);
-	//api.attachTerrain("cube.glb", floor);
-	
-	int women = reg.createEntity();
-	
-	TransformInfo w = {.position = {-1.0, 3.0, 0.0}, .quatRot = {}, .scale = glm::vec3{ 1.0f }};
-	reg.add(women, w);
-	api.attachModel("shibahu.glb", women);
-	api.setAnimation("Take 001", women);
-	reg.add(women, Collider{.offset = {0.0,0.8,0.0}, .broadRadius = 1.0f, .narrowShape = Collider::OBB, .narrowExtents = {1.0,0.75,0.25}});
-	reg.add(women, SydX::RigidBody{.inverseMass = 5.0, .position = {3.0, 5.0, 3.0}});
-
+	reg.add(floor,
+		TransformInfo{.position = glm::vec3(2.0, -5.0, 0.0), .quatRot = {}, .scale = glm::vec3{ 7.0, 1.0, 7.0 }},
+		Collider{.offset = {0.0,0.0,0.0}, .broadRadius = 10.0f, .narrowShape = Collider::AABB, .narrowExtents = {7.0,1.0,7.0}},
+		SydX::RigidBody{.inverseMass = 0.0, .position = {2.0, -5.0, 0.0}}
+	);
 	
 
+	int animeGirl = reg.createEntity();
+	reg.add(animeGirl,
+		TransformInfo{.position = {-1.0, 3.0, 0.0}, .quatRot = {}, .scale = glm::vec3{ 1.0f }},
+		Collider{.offset = {0.0,0.8,0.0}, .broadRadius = 1.0f, .narrowShape = Collider::OBB, .narrowExtents = {1.0,0.75,0.25}},
+		SydX::RigidBody{.inverseMass = 5.0, .position = {3.0, 5.0, 3.0}}
+	);
+		
 
 	int gun = reg.createEntity();
-	TransformInfo g = {.position = {0.0, -1.57, 0.0},.quatRot = eulerDeg({0.0, 180.0, 0.0})};	
-	reg.add(gun, g);
+	reg.add(gun, TransformInfo{.position = {0.0, -1.57, 0.0},.quatRot = eulerDeg({0.0, 180.0, 0.0})});
+	
+
+	int camera = reg.createEntity();
+	reg.add(camera,
+		TransformInfo{.position = {0.0,0.0, 0.0}},
+		Camera{},
+		Collider{.offset = {0.0, 0.0, 0.0}, .narrowShape = Collider::OBB, .narrowExtents = {0.20,0.20,0.20}}
+	);
+	reg.setParent(gun, camera);
+	
+
+	int player = reg.createEntity();
+	reg.add(player,
+		TransformInfo{},
+		Collider{.offset = {0.0, -0.50, 0.0}, .broadRadius = 1.1, .narrowShape = Collider::SPHERE, .narrowRadius =0.2f, .narrowExtents = {0.25,0.75,0.25}},
+		SydX::RigidBody{.inverseMass = 5.0, .position = {1.0, 2.0, 0.0}}
+	);
+	reg.setParent(camera, player);
+
+
+	rnt.Entities[0] = gun;
+
+	///ONLY INSTANT API CALL 
+	api.setGameCamera(camera);
+	api.setModelPath("games/tetris/models/");
+	
+	// API DEFERRED CALLS 
+	api.loadModels({"dragon.glb","shibahu.glb","fps_character_animation_pack_ak-47.glb", "cube.glb", "sphere.glb", "ramp.glb"});
+	//api.loadTerrain("cube.glb");
+
+	api.attachModel("cube.glb", floor);
+
+	api.attachModel("shibahu.glb", animeGirl);
+	api.setAnimation("Take 001", animeGirl);
+
 	api.attachModel("fps_character_animation_pack_ak-47.glb", gun);
 	api.setAnimation("RIG_UE5_Comando_AK_Idle", gun);
 	
-	int camera = reg.createEntity();
-    api.setGameCamera(camera);
-	reg.add(camera, TransformInfo{.position = {0.0,0.0, 0.0}});
-	reg.emplace<Camera>(camera);
-	reg.add(camera, Collider{.offset = {0.0, 0.0, 0.0}, .narrowShape = Collider::OBB, .narrowExtents = {0.20,0.20,0.20}});
-
-	reg.setParent(gun, camera);
 	
-	int player = reg.createEntity();
-	reg.emplace<TransformInfo>(player);
-	reg.add(player, Collider{.offset = {0.0, -0.50, 0.0}, .broadRadius = 1.1, .narrowShape = Collider::SPHERE, .narrowRadius =0.2f, .narrowExtents = {0.25,0.75,0.25}});
-	reg.setParent(camera, player);
-	
-	reg.add(player, SydX::RigidBody{.inverseMass = 5.0, .position = {1.0, 2.0, 0.0}});
-	
-	
-	// gun.setPos({0.0,-1.57, -0.02});
-	// gun.setRot({0.0, 180.0, 0.0});
-	rnt.Entities[0] = gun;
-
 }
 
 void update(float aspect, float dt, Input::State &state, ECS::Registry& reg, EngineAPI& api, GameMemory* mem)
@@ -162,7 +163,26 @@ void update(float aspect, float dt, Input::State &state, ECS::Registry& reg, Eng
 		camera.dir = cameraDir;
 		updateWeaponSystem(state, api, reg, mem->rnt);\
 
-	
+		/*
+		enum DFlag = {NOKILL, KILL_A, KILL_B, KILL_AB};
+		struct FlagInfo{
+			ECS::Entity a,b;
+			DFlag flag;
+		};
+		static std::vector<FlagInfo> flags{};
+		for evnt in collisions
+			scriptSlot = subscribed[evnt.entityA];
+			if (scriptSlot != -1){
+				DeathFlag flag = mem->rnt.callbacks[scriptSlot][evnt.a, evnt.b, &reg]
+				flags.push_back(evnt.entityA, evnt.entityB, flag);
+			}
+		}
+			
+		for i in flags{
+			cases....
+		}
+		*/
+
 		for(int i{}; i < api.bus.transientSubscribers.size();i++){
 			Subscribed& sub = api.bus.transientSubscribers[i];
 			int e = sub.ent; 
@@ -207,9 +227,11 @@ void update(float aspect, float dt, Input::State &state, ECS::Registry& reg, Eng
 		if(state.keyPressed(Input::Key::MouseLeft)){
 			int bullet = reg.createEntity();
 			api.bus.permanentSubscribers.push_back({bullet, 0});
-			reg.add(bullet,TransformInfo{.position = playerRB.position + 3.0f*camera.dir, .scale = {0.2f,0.2f,0.2f}});
-			reg.add(bullet, SydX::RigidBody{.inverseMass = 1.0, .position = playerRB.position + 3.0f*camera.dir,.velocity = {}});
-			reg.add(bullet, Collider{.broadRadius = 1.0f, .narrowShape = static_cast<uint32_t>(Collider::AABB), .narrowRadius = 0.0, .narrowExtents = {0.2,0.2,0.2}});
+			reg.add(bullet,
+				TransformInfo{.position = playerRB.position + 3.0f*camera.dir, .scale = {0.2f,0.2f,0.2f}},
+				SydX::RigidBody{.inverseMass = 1.0, .position = playerRB.position + 3.0f*camera.dir,.velocity = {}},
+				Collider{.broadRadius = 1.0f, .narrowShape = static_cast<uint32_t>(Collider::AABB), .narrowRadius = 0.0, .narrowExtents = {0.2,0.2,0.2}}
+			);
 			printf("%u!!!", Collider::AABB);
 			api.attachModel("cube.glb", bullet);
 		}
@@ -311,7 +333,7 @@ CR_EXPORT int cr_main(cr_plugin *ctx, cr_op operation){
 					mem->rnt.callbacks = {print1, print2, print3};
 					
 					/*
-					remap all function poointers 
+					remap all function poonters 
 					*/
 					if(!alreadyInitialized){
 						/*

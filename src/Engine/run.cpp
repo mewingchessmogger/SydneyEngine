@@ -12,7 +12,7 @@ void Engine::run(){
     engineMode = EngineMode::GAME;
     
     RawMemory mem(1024*1024); // 1024 kilobytes
-    PassedStructuresDLL psd = {.reg = &reg, .api = &api, .state = &plt.inputState, .aspect = &plt.aspectRatio, .dt = & plt.deltaTime, .mem = &mem};
+    PassedStructuresDLL psd = {.reg = &reg, .api = &api, .state = &plt.inputState, .aspect = &plt.aspectRatio, .dt = &plt.deltaTime, .mem = &mem};
     Input::State dummyState{};
     cr_plugin game_plugin = {.userdata = &psd}; 
     cr_plugin_open(game_plugin, "games/tetris/Debug/TetrisDLL.dll"); //pluggin in cartridge right here!
@@ -59,7 +59,7 @@ void Engine::run(){
             if(engineMode == EngineMode::EDITOR){
                 stk.blitTargetToViewport(); //viewport in imgui
                 stk.startEditorToSwapchain();
-                edt.messingAround(stk.cmdBuffers[stk.currentFrame], reg, stk.currentImgIndex, activeCam,plt);// IMGUI WILL CREA OWN RENDER PASS IF OUTSIDE GLFW WINDOW
+                edt.messingAround(stk.cmdBuffers[stk.currentFrame], reg, stk.currentImgIndex, activeCam, plt);// IMGUI WILL CREA OWN RENDER PASS IF OUTSIDE GLFW WINDOW
                 stk.endEditorToSwapchain();
                 edt.updateEditorInput();
             }
@@ -71,7 +71,6 @@ void Engine::run(){
 
         //this is used in renderer step, hmm not so clean now
         plt.inputState.clearCursorDeltas();
-
     }
     plt.shutdown();
     cr_plugin_close(game_plugin);

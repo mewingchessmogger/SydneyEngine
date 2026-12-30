@@ -456,25 +456,29 @@
             return v;           
     }
 
-    void AssetLoader::loadModel(std::string filename, bool tryCaching) {   
+    void AssetLoader::loadModel(std::string basePath, std::string filename, bool tryCaching) {   
         namespace fs = std::filesystem;
         
-        bool inSkinnedFolder = fs::exists("models/skinned/" + filename) && fs::is_regular_file("models/skinned/"+ filename);
-        bool inStaticFolder = fs::exists("models/static/"+ filename) && fs::is_regular_file("models/static/"+ filename);
-        std::string cachedPath = {};
-        assert(inSkinnedFolder != inStaticFolder); //cant be in BOTH or in NEITHER
+        fs::path root = basePath;
+        fs::path skinnedPath = root / "skinned" / filename;
+        fs::path staticPath  = root / "static" / filename;
 
-        std::string subFolder = (inSkinnedFolder) ? "skinned/" : "static/"; 
+        bool inSkinnedFolder = fs::exists(skinnedPath) && fs::is_regular_file(skinnedPath);
+        bool inStaticFolder  = fs::exists(staticPath) && fs::is_regular_file(staticPath);
+        assert(inSkinnedFolder != inStaticFolder);
 
-        if (inSkinnedFolder){
-            cachedPath = "models/cached/skinned/" + filename + ".syd";
-            bool cacheExist =fs::exists(cachedPath) && fs::is_regular_file(cachedPath);
-            bool notInRegistry =  reg.StringToIntegerSkinnedModelMap.find(filename) == reg.StringToIntegerSkinnedModelMap.end();
-            bool isFileEmpty = false;
-            if (cacheExist && notInRegistry){
+        
+        std::string subFolder = inSkinnedFolder ? "skinned" : "static";
+        fs::path modelPath = inSkinnedFolder ? skinnedPath : staticPath;
+        fs::path cachedPath = root / "cached" / subFolder / (filename + ".syd");
+        
+        if (inSkinnedFolder) {
+            bool cacheExist = fs::exists(cachedPath) && fs::is_regular_file(cachedPath);
+            bool notInRegistry = reg.StringToIntegerSkinnedModelMap.find(filename) == reg.StringToIntegerSkinnedModelMap.end();
+            if (cacheExist && notInRegistry) {
                 printf(" %s is in cache!! skipping assimp.. \n", filename.c_str());
                 AssetRegistry::SkinnedModel mdl = {.name = filename};
-                readSkinnedFile(cachedPath, mdl);
+                readSkinnedFile(cachedPath.string(), mdl);
                 reg.IntegerToStringSkinnedModelMap[mdlCounter] = mdl.name;
                 reg.StringToIntegerSkinnedModelMap[mdl.name] = mdlCounter;
                 reg.skinnedModelMap[mdl.name] = std::move(mdl);
@@ -482,16 +486,14 @@
                 return;
             }
         }
-
-        if(inStaticFolder){
-            cachedPath = "models/cached/static/" + filename + ".syd";
-            bool cacheExist =fs::exists(cachedPath) && fs::is_regular_file(cachedPath);
-            bool notInRegistry =  reg.StringToIntegerStaticModelMap.find(filename) == reg.StringToIntegerStaticModelMap.end();
-            bool isFileEmpty = false;
-            if (cacheExist && notInRegistry){
+   
+        if (inStaticFolder) {
+            bool cacheExist = fs::exists(cachedPath) && fs::is_regular_file(cachedPath);
+            bool notInRegistry = reg.StringToIntegerStaticModelMap.find(filename) == reg.StringToIntegerStaticModelMap.end();
+            if (cacheExist && notInRegistry) {
                 printf(" %s is in cache!! skipping assimp.. \n", filename.c_str());
                 AssetRegistry::StaticModel mdl = {.name = filename};
-                readStaticFile(cachedPath, mdl);
+                readStaticFile(cachedPath.string(), mdl);
                 reg.IntegerToStringStaticModelMap[mdlCounter] = mdl.name;
                 reg.StringToIntegerStaticModelMap[mdl.name] = mdlCounter;
                 reg.staticModelMap[mdl.name] = std::move(mdl);
@@ -502,27 +504,28 @@
         
         // if not cache we parse here and cache it + upload to gpu
 
-        std::string path = "models/"+ subFolder + filename;
-        const aiScene* scn = getScene(path);
-        parseScene(scn, filename);        
+        const aiScene* scn = getScene(modelPath.string());
+        parseScene(scn, filename);   
         
         if (tryCaching){
             if (inSkinnedFolder){
                 printf(" %s is not in cache..writing to models/cached/skinned..", filename.c_str());
                 AssetRegistry::SkinnedModel& mdl = reg.getSkinnedModelFromID(reg.getModelID(filename)); 
-                writeSkinnedFile(cachedPath, mdl);
+                writeSkinnedFile(cachedPath.string(), mdl);
             }
             if (inStaticFolder){
                 printf(" %s is not in cache..writing to models/cached/static..", filename.c_str());
                 AssetRegistry::StaticModel& mdl = reg.getStaticModelFromID(reg.getModelID(filename)); 
-                writeStaticFile(cachedPath, mdl);
+                writeStaticFile(cachedPath.string(), mdl);
             }
         }
+
     }
-    std::vector<glm::vec3> AssetLoader::getTerrainPolygons(std::string filename) {   
-        std::string subFolder = "static/"; 
-        std::string path = "models/"+ subFolder + filename;
-        const aiScene* scn = getScene(path);
-        AssetRegistry::TerrainModel mdl = parseTerrain(scn, filename);        
-        return mdl.transientPositions;
+    std::vector<glm::vec3> AssetLoader::getTerrainPolygons(std::string basePath, std::string filename) {   
+        // std::string subFolder = "static/"; 
+        // std::string path = "models/"+ subFolder + filename;
+        // const aiScene* scn = getScene(path);
+        // AssetRegistry::TerrainModel mdl = parseTerrain(scn, filename);        
+        // return mdl.transientPositions;
+        return {};
     }

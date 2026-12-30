@@ -62,9 +62,9 @@ namespace Sys{
                     switch(req.cmd) 
                     {
                         case EngineAPI::LOAD_MODEL:{
-                                printf("parsing %s ...", req.path.c_str());
+                                printf("parsing %s + %s ...", api.getModelPath().c_str(),  req.path.c_str());
                                 if(!ast.isUploaded(req.path)){
-                                    loader.loadModel(req.path.c_str(), true);
+                                    loader.loadModel(api.getModelPath().c_str(), req.path.c_str(), true);
                                     printf("done!\n");
                                 }else{
                                     printf("model alread uploaded...\n");
@@ -89,10 +89,10 @@ namespace Sys{
                         }
                         case EngineAPI::LOAD_TERRAIN:{
                                 printf("parsing terrain %s ...", req.path.c_str());
-                                std::vector<glm::vec3> positions = loader.getTerrainPolygons(req.path.c_str());
-                                for(auto& p : positions){
-                                    printf("%f, %f, %f \n", p.x, p.y, p.z);
-                                }
+                                // std::vector<glm::vec3> positions = loader.getTerrainPolygons(api.getModelPath().c_str(), req.path.c_str());
+                                // for(auto& p : positions){
+                                //     printf("%f, %f, %f \n", p.x, p.y, p.z);
+                                // }
 
                                 printf("done!\n");
                                 
@@ -124,7 +124,7 @@ namespace Sys{
                                     
                                         std::string path = model.get<std::string>();
                                         if(!ast.isUploaded(path)){
-                                            loader.loadModel(path, true);
+                                            loader.loadModel(api.getModelPath().c_str(), path.c_str(), true);
                                         }
                                     }
                                 }

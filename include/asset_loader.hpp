@@ -71,12 +71,12 @@ class AssetLoader : public IAssetLoader{
     int getBoneID(const aiBone *bone);
     //void parseMeshes(const aiScene *scn);
     Vertex parseVertex(const aiMesh *mesh, int i);
-    void loadModel(std::string filename, bool tryCaching) override;
-    std::vector<glm::vec3> getTerrainPolygons(std::string filename) override;
-    void readSkinnedFile(std::string &path, AssetRegistry::SkinnedModel &mdl);
-    void writeSkinnedFile(std::string &path, AssetRegistry::SkinnedModel &mdl);
-    void readStaticFile(std::string &path, AssetRegistry::StaticModel &mdl);
-    void writeStaticFile(std::string &path, AssetRegistry::StaticModel &mdl);
+    void loadModel(std::string basePath, std::string filename, bool tryCaching) override;
+    std::vector<glm::vec3> getTerrainPolygons(std::string basePath, std::string filename) override;
+    void readSkinnedFile(const std::string &path, AssetRegistry::SkinnedModel &mdl);
+    void writeSkinnedFile(const std::string &path, AssetRegistry::SkinnedModel &mdl);
+    void readStaticFile(const std::string &path, AssetRegistry::StaticModel &mdl);
+    void writeStaticFile(const std::string &path, AssetRegistry::StaticModel &mdl);
 
     SkinnedVertex parseSkinnedVertex(const aiMesh *mesh, int i);
     AssetRegistry &getAssetReg();

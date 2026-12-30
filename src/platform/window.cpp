@@ -14,7 +14,7 @@ void PlatformGLFW::updateState(){
     static float lastTime = static_cast<float>(glfwGetTime());
     float currTime = static_cast<float>(glfwGetTime());
     deltaTime = currTime-lastTime;
-    
+    deltaTime = std::min(deltaTime, 0.05f);
     lastTime = currTime;
     static bool incomingRequest = inputState.requestCursorVisible;
 
