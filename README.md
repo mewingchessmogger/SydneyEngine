@@ -3,6 +3,10 @@ This is an almost abandoned game engine! Ive kinda got stuck at the physics engi
 
 vulkan sdk is required to run this project, all else is packed into it. Also this has only been tested on Windows! Main controls as of now, is for moving z,x,c,v, backspace for jumping, left click to spawn cube, right click to spawn a moving sphere in your direction. R for testing reload animations, (weird controls due to coding this on a glove80!) 
 
+
+
+IF using vscode, you can easily build the shooter prototyope via ctrl shift p -> run task -> "create GAMEDLL files" and then doing  ctrl shift p -> run task -> "Build  Game DLL  (Debug)" then press run! you probably need the C/C++ extenions plus CMake Tools extensions both provided by microsoft in vscode extensions
+
 Main notable points of interests are : 
 
 - Gpu driven skeletal animations (hardcoded to 100 fps)
@@ -13,6 +17,8 @@ Main notable points of interests are :
 - Renderer with vulkan (only rendering normals, no fancy shadow mapping this time!)
 - Clear overview of main engine loop (i think so atleast!)
 - Traces of event driven implementation... (I can have lots of discussions surrounding game events implementation)
+
+
 
 
 ![alt text](<Recording 2026-12-13 195624.gif>)
