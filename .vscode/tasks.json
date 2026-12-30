@@ -21,9 +21,9 @@
             "command": "cmake",
             "args": [
                 "-B",
-                "games/tetris/build",
+                "games/shooter/build",
                 "-S",
-                "games/tetris",
+                "games/shooter",
                 "-G",
                 "Visual Studio 17 2022",
                 "-A",
@@ -31,14 +31,13 @@
             ],
             "problemMatcher": []
         },
-       
         {
             "label": "Build GameDLL (Release)",
             "type": "shell",
             "command": "cmake",
             "args": [
                 "--build",
-                "games/tetris/build",
+                "games/shooter/build",
                 "--config",
                 "Release",
                 "--parallel"
@@ -51,10 +50,9 @@
             "command": "cmake",
             "args": [
                 "--build",
-                "games/tetris/build",
+                "games/shooter/build",
                 "--config",
                 "Debug"
-                
             ],
             "group": {
                 "kind": "build"
@@ -62,7 +60,7 @@
             "problemMatcher": [
                 "$msCompile"
             ],
-             "presentation": {
+            "presentation": {
                 "echo": false,
                 "reveal": "silent",
                 "focus": false,
@@ -86,7 +84,7 @@
                 "kind": "build"
             }
         },
-         {
+        {
             "label": "Build Main (Release)",
             "type": "shell",
             "command": "cmake",
@@ -139,7 +137,7 @@
                 "$msCompile"
             ]
         },
-         {
+        {
             "label": "Build and Run Main (Release)",
             "dependsOn": "Build Main (Release)",
             "type": "shell",

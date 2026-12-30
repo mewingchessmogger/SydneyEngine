@@ -15,7 +15,7 @@ void Engine::run(){
     PassedStructuresDLL psd = {.reg = &reg, .api = &api, .state = &plt.inputState, .aspect = &plt.aspectRatio, .dt = &plt.deltaTime, .mem = &mem};
     Input::State dummyState{};
     cr_plugin game_plugin = {.userdata = &psd}; 
-    cr_plugin_open(game_plugin, "games/tetris/Debug/TetrisDLL.dll"); //pluggin in cartridge right here!
+    cr_plugin_open(game_plugin, "games/shooter/Debug/Shooter.dll"); //pluggin in cartridge right here!
 
     while (plt.windowOpen()) {
         plt.updateState(); // update keyboard and dt 

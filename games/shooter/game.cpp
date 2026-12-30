@@ -58,7 +58,7 @@ void init(ECS::Registry& reg, EngineAPI& api, RuntimeData& rnt){
 
 	///ONLY INSTANT API CALL 
 	api.setGameCamera(camera);
-	api.setModelPath("games/tetris/models/");
+	api.setModelPath("games/shooter/models/");
 	
 	// API DEFERRED CALLS 
 	api.loadModels({"dragon.glb","shibahu.glb","fps_character_animation_pack_ak-47.glb", "cube.glb", "sphere.glb", "ramp.glb"});

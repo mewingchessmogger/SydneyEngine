@@ -1,2 +1,4 @@
 out/
 games/tetris/build/
+games/tetris/Debug/
+games/tetris/Release/
