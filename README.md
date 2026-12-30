@@ -16,7 +16,4 @@ Main notable points of interests are :
 
 
 ![alt text](<Recording 2026-12-13 195624.gif>)
-
-![alt text](image.png)
-
-![alt text](image-1.png)
+![alt text](<Recording 2026-08-19 222026.gif>)
