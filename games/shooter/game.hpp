@@ -4,21 +4,27 @@
 #include "sydney_physics_components.hpp"
 #include "cr/cr.h"
 
+struct GameMemory;
 
-
+struct ScriptInfo{
+	ECS::Entity a,b;
+	ECS::Registry& reg;
+	EngineAPI& api;
+	GameMemory* mem;
+};
 
 struct SaveData{
 	float MaxHP{};
 	int level{};
     enum Scene {NONE, MAIN_MENU, SCENE_1, SCENE_2, COCONUT} scene;  
+	
 };
 
 
 struct RuntimeData{
-	
+	enum GameState {PLAYING, INVENTORY, PAUSED, COCONUT} gameState = PLAYING;
 	int Entities[16];
-	
-	std::array<bool(*)(int, int, ECS::Registry*),10> callbacks{};
+	std::array<bool(*)(ScriptInfo),10> callbacks{};
 };
 
 struct GameMemory{
@@ -28,6 +34,7 @@ struct GameMemory{
     RuntimeData rnt;
     uint8_t pad1[896 * 1024 - sizeof(RuntimeData)];
 };
+
 
 
 

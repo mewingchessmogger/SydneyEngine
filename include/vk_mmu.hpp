@@ -42,6 +42,7 @@ enum class BufferType: uint32_t{
 	UBO_DYN,
 	SKINNED_VBO,
 	BONE_BUFFER,
+	TXT_BUFFER,
 	COUNT,
 	
 
@@ -87,7 +88,7 @@ class ResManager{
 	const uint64_t VBO_BYTE_CAPACITY = 1048576ULL * 256ULL;  //250 MBs
 	const uint64_t SKINNED_VBO_BYTE_CAPACITY = 1048576ULL * 256ULL;  //one MB * 250 
 	const uint64_t BONE_BUFFER_BYTE_CAPACITY  = 1048576ULL * 256ULL;  //one MB * 250 
-
+	const uint64_t TEXTURE_BUFFER_BYTE_CAPACITY =  1048576ULL * 128ULL;  //100 MBs
 	std::array<vk::DescriptorSetLayout,static_cast<size_t>(DescriptorSetType::COUNT)> descriptorSetLayouts{};
 	std::array<vk::DescriptorSet,static_cast<size_t>(DescriptorSetType::COUNT)> descriptorSets{};
 	std::array<uint32_t,static_cast<size_t>(DescriptorSetType::COUNT)> descriptorSetVariableDescriptorCount{0u, MAX_IMAGES, 0u };
@@ -105,7 +106,8 @@ class ResManager{
 	AllocatedBuffer skinnedVertexBuffer{};
 	AllocatedBuffer boneBuffer{};
 	AllocatedBuffer uniformBuffer{};
-	
+	AllocatedBuffer textureBuffer{};
+
 	struct {
 		AllocatedBuffer cameraData{};
 		AllocatedBuffer boneMats{};

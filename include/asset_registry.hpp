@@ -161,6 +161,7 @@ class AssetRegistry{
         
         std::map<std::string, StaticModel> staticModelMap{};
         std::map<std::string, SkinnedModel> skinnedModelMap{};    
+        
 
     StaticModel& getStaticModelFromID(uint32_t id);
     SkinnedModel& getSkinnedModelFromID(uint32_t id);

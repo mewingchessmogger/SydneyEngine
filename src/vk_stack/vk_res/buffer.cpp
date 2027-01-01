@@ -126,6 +126,7 @@ void ResManager::initBuffers(vk::Device device, vk::DeviceSize minSizeUBO, uint3
 	createBuffer(BufferType::IBO,IBO_BYTE_CAPACITY,indexBuffer);
 	createBuffer(BufferType::SKINNED_VBO, SKINNED_VBO_BYTE_CAPACITY, skinnedVertexBuffer);
 	createBuffer(BufferType::BONE_BUFFER, BONE_BUFFER_BYTE_CAPACITY, boneBuffer);
+	createBuffer(BufferType::TXT_BUFFER, TEXTURE_BUFFER_BYTE_CAPACITY, textureBuffer);
 
 	
     //std::cout << "name of vbo, ibo " << vertexBuffer.handle << ", " << indexBuffer.handle << "\n"; 
@@ -133,6 +134,7 @@ void ResManager::initBuffers(vk::Device device, vk::DeviceSize minSizeUBO, uint3
 	indexBuffer.address = device.getBufferAddress({indexBuffer.handle});
 	skinnedVertexBuffer.address = device.getBufferAddress({skinnedVertexBuffer.handle});
 	boneBuffer.address = device.getBufferAddress({boneBuffer.handle});
+	textureBuffer.address = device.getBufferAddress({textureBuffer.handle});
 
 	createDynamicUBO(device,sizeof(DynUBO::Base), minSizeUBO, desiredImagesInFlight, uniformBuffer);
 	createDynamicUBO(device,sizeof(DynUBO::BoneMat), minSizeUBO, desiredImagesInFlight, dynUBOs.boneMats);
@@ -173,4 +175,5 @@ template void ResManager::uploadToBuffer(vk::Device device, vk::CommandBuffer cm
 template void ResManager::uploadToBuffer(vk::Device device, vk::CommandBuffer cmdBuffer, const std::vector<Vertex> &data,AllocatedBuffer& stagingBuffer,AllocatedBuffer& dstBuffer);
 template void ResManager::uploadToBuffer(vk::Device device, vk::CommandBuffer cmdBuffer, const std::vector<SkinnedVertex> &data,AllocatedBuffer& stagingBuffer,AllocatedBuffer& dstBuffer);
 template void ResManager::uploadToBuffer(vk::Device device, vk::CommandBuffer cmdBuffer, const std::vector<glm::mat4> &data,AllocatedBuffer& stagingBuffer,AllocatedBuffer& dstBuffer);
+template void ResManager::uploadToBuffer(vk::Device device, vk::CommandBuffer cmdBuffer, const std::vector<uint8_t> &data,AllocatedBuffer& stagingBuffer,AllocatedBuffer& dstBuffer);
 

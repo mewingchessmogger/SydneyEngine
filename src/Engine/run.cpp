@@ -16,7 +16,7 @@ void Engine::run(){
     Input::State dummyState{};
     cr_plugin game_plugin = {.userdata = &psd}; 
     cr_plugin_open(game_plugin, "games/shooter/Debug/Shooter.dll"); //pluggin in cartridge right here!
-
+    
     while (plt.windowOpen()) {
         plt.updateState(); // update keyboard and dt 
         bool shutDown = debugStuff(plt, engineMode, ldr.getAssetReg()); if(shutDown) { break;}

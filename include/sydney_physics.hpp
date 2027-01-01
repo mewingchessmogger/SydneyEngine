@@ -27,7 +27,7 @@ namespace SydX {
     struct RaycastCandidates {
         std::array<ECS::Entity, 2> entities; //  first id always the ray ID
     };
-    inline bool checkMidPhaseRB(const Collider& c1, const Collider& c2,const glm::vec3& pos1 , const glm::vec3& pos2){
+    inline bool checkMidPhase(const Collider& c1, const Collider& c2,const glm::vec3& pos1 , const glm::vec3& pos2){
         float rSquared = (c1.broadRadius + c2.broadRadius) * (c1.broadRadius + c2.broadRadius);
         return rSquared > glm::distance2(pos1+ c1.offset, pos2 + c2.offset);
     }

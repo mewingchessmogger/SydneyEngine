@@ -69,4 +69,15 @@ struct Animation{
     float animationTime;
     int whichAnimation;
     
-} 
+}
+
+
+lägg till events, kolla i fysikmotor om collider är taggad som event, isf lägg i bussen, sen kolla på game dll bussens entities 
+genom en page table hasher och kolla om det finns en index till en skript array, annars gö inget, 
+kolla även andra entities i paret, 
+
+fixa UI, rita text, kunna rita bilder, immediate mode, INUTI dll deferra kommandon 
+
+ljud, bör fixas efter events, 
+
+försök göra tetris eller shooter

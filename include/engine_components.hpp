@@ -90,21 +90,25 @@ struct RawTransform {
 };
 
 struct Collider{
-   
-    //BROADCOLLIDER
+    enum  Shape : uint32_t {NONE, SPHERE, OBB, AABB, CAPSULE, RAMP, COCONUT};
+    enum  Event : uint8_t {NOTHING = 0, ENTER = 1, EXIT = 2, STAY = 3};
+    // enum EventFlag : uint8_t {
+    //     FLAG_NONE  = 0,
+    //     FLAG_ENTER = 1 << ENTER, // 0b0010 (2)
+    //     FLAG_EXIT  = 1 << EXIT,  // 0b0100 (4)
+    //     FLAG_STAY  = 1 << STAY,  // 0b1000 (8)
+    // };
+
     glm::vec3 offset{};
-    float broadRadius = 1.0f;
-    
-    //NARROW COLLIDER
-    enum Shape : uint32_t {NONE, SPHERE, OBB, AABB, CAPSULE, RAMP, COCONUT};
-    uint32_t narrowShape = static_cast<uint32_t>(NONE);  
-    float narrowRadius = 0.25f;
     glm::vec3 narrowExtents = glm::vec3(1.0f);
-    
+    uint32_t narrowShape = Shape::NONE;  
+    float broadRadius = 1.0f;
+    float narrowRadius = 0.25f;
+    //uint8_t flags = EventFlag::FLAG_NONE;
+
     REFLECT_ADDRESS_5(offset, broadRadius, narrowShape, narrowRadius, narrowExtents);
     COMP_NAME(Collider);
 };
-
 
 struct Camera {
     glm::mat4 view{};

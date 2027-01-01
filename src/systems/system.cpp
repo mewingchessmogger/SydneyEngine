@@ -454,7 +454,7 @@ namespace Sys{
                 ECS::Entity e2 = rigBodPool.dense[j];     
                 SydX::RigidBody& rb2 = rigBodPool.data[j];
                 Collider& c2 = collPool.get(e2);
-                if (SydX::checkMidPhaseRB(c1, c2, rb1.position, rb2.position)){
+                if (SydX::checkMidPhase(c1, c2, rb1.position, rb2.position)){
                         candidates.push_back({{e1,e2}, {}});
                 }
             }
@@ -463,46 +463,37 @@ namespace Sys{
     } 
     
 
-    void collectBroadRaycastCandidates(ECS::Registry& reg, std::vector<SydX::RaycastCandidates>& candidates){
-        auto [collPool, raycastPool, rigBodPool] = reg.getPools<Collider, SydX::Raycast, SydX::RigidBody>();
-        
-        
-        for (int i{}; i < raycastPool.count; i++){
-            ECS::Entity e1 = raycastPool.dense[i]; 
-            SydX::Raycast& ray = raycastPool.data[i];
 
-            for (int j = 0; j < collPool.count; j++){
-                ECS::Entity e2 = collPool.dense[j]; 
-                Collider& collider = collPool.get(e2); 
-                if(!rigBodPool.hasEntity(e2)){
-                    continue;
-                }
-                glm::vec3& rbPos = rigBodPool.get(e2).position; 
+    // Helpers (put above updatePhysics or in a namespace)
+    inline uint64_t makePairKey(uint32_t a, uint32_t b) {
+        if (a > b) std::swap(a, b);
+        return (static_cast<uint64_t>(a) << 32) | b;
+    }
 
-                if (SydX::checkRaycastBroadPhase(ray, rbPos + collider.offset, collider.broadRadius)){
-                    candidates.push_back({e1,e2});
-                }
-            }
-        }
-
-    } 
 
     void updatePhysics(ECS::Registry& reg, EventBus& bus, float dt)
     {
         static float lastDt{};
-        auto [transInfoPool, collPool, rigBodPool, raycastPool] = reg.getPools<TransformInfo, Collider, SydX::RigidBody, SydX::Raycast>();// RAYCAT!!
+        auto [transInfoPool, collPool, rigBodPool, raycastPool, rawTransPool] = reg.getPools<TransformInfo, Collider, SydX::RigidBody, SydX::Raycast, RawTransform>();// RAYCAT!!
         static SydX::EPA epa{};
         static SydX::GJK gjk{};
         static SydX::BVH bvh{};
 
         static std::vector<SydX::CollisionCandidate> candidates{};
+        
         static std::vector<SydX::CollisionCandidate> BVHcandidates{};
-        //static std::vector<SydX::RaycastCandidates> rayCandids{};
+        static std::vector<uint64_t> prevPairs{};
+        static std::vector<uint64_t> currPairs{};
+
         glm::vec3 gravity = {0.0, -5.0, 0.0};
         
         candidates.clear();
-        //rayCandids.clear();
+        
         collectBroadCandidates(reg, candidates);
+      
+        
+
+
         int kSubsteps = 8;
         float substep = dt / kSubsteps;
         
@@ -517,8 +508,11 @@ namespace Sys{
                 rb.position = rb.position + substep * rb.velocity;
             }
             
+
+            //guaranteed to have BOTH RB AND COLLIDER
             for(auto& pair: candidates){
                 auto [c1, c2] = collPool.get(pair.entities);
+
                 auto [rb1, rb2] = rigBodPool.get(pair.entities);
             
                 float w1 = rb1.inverseMass;
@@ -560,8 +554,47 @@ namespace Sys{
 
         
         
-        
+        // After your substeps + TransformInfo sync:
+        currPairs.clear();
 
+        for (int i = 0; i < bus.table.count; i++) {
+            ECS::Entity e1 = bus.table.dense[i];
+            Collider& c1 = collPool.get(e1);
+            RawTransform& rt1 = rawTransPool.get(e1);
+
+            for (int j = 0; j < rigBodPool.count; j++) {
+                ECS::Entity e2 = rigBodPool.dense[j];
+                if (e2 == e1) continue;
+
+                SydX::RigidBody& rb2 = rigBodPool.data[j];
+                Collider& c2 = collPool.get(e2);
+                if (!SydX::checkMidPhase(c1, c2, rt1.getPosition(), rb2.position)) continue;
+
+                SydX::RigidBody rb1{.rotation = glm::quat_cast(rt1.getRotationMatrix()), .position = rt1.getPosition()};
+                if (gjk.run([&](glm::vec3 d) { return SydX::supportA_minus_B_RigidBody(d, c1, c2, rb1, rb2); }).intersected) {
+                    uint64_t key = (uint64_t(e1) << 32) | uint64_t(e2);
+                    currPairs.push_back(key);
+                }
+            }
+        }
+
+        std::sort(currPairs.begin(), currPairs.end());
+
+        for (uint64_t k : currPairs) {
+            bool wasIn = std::binary_search(prevPairs.begin(), prevPairs.end(), k);
+            auto ev = wasIn ? Collider::STAY : Collider::ENTER;
+            bus.collisions.push_back({uint32_t(k >> 32), uint32_t(k), ev});
+        }
+
+        for (uint64_t k : prevPairs) {
+            if (!std::binary_search(currPairs.begin(), currPairs.end(), k)) {
+                bus.collisions.push_back({uint32_t(k >> 32), uint32_t(k), Collider::EXIT});
+            }
+        }
+
+        std::swap(prevPairs, currPairs);
+
+        
     }
 }
 

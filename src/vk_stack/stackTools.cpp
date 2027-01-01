@@ -41,7 +41,6 @@ vk::ResultValue<uint32_t> VulkanStack::acquiredImage() {
 
 	
 	bool VulkanStack::flushUploads(AssetRegistry& astReg){
-
 		bool upload = false;
 		for(auto& [name, staticModel] : astReg.staticModelMap){
 			if(staticModel.transientVertices.empty() || staticModel.transientIndices.empty()){
@@ -74,6 +73,8 @@ vk::ResultValue<uint32_t> VulkanStack::acquiredImage() {
 		
 		return upload;
 	}
+
+
 bool VulkanStack::acquireAndValidateImage(void (*stallMinimizedWindow)(void* winPtr, int& glwidth, int& glheight, float& aspectRatio), void* winPtr, int& glwidth, int& glheight, bool& frameBufferResized, float& aspectRatio ) {
 	vk::Fence curFence[] = {ctx.fences[currentFrame] };
 
